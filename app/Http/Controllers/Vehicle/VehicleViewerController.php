@@ -25,10 +25,9 @@ class VehicleViewerController extends Controller
             $user = Auth::user();
 
             if (!$user) {
-                return $this->error('المستخدم غير مصادق عليه.', Response::HTTP_UNAUTHORIZED,);
+                return $this->error('المستخدم غير مصادق عليه.', Response::HTTP_UNAUTHORIZED);
             }
 
-            // Eager load the related vehicle details, explicitly selecting all necessary fields
             $linkedVehicles = $user->userVehicles()->with(['vehicle' => function ($query) {
                 $query->select(
                     'id',
@@ -46,31 +45,42 @@ class VehicleViewerController extends Controller
                 );
             }])->get();
 
-            // Map to return only the vehicle object from the UserVehicle pivot
             $vehicles = $linkedVehicles->map(function ($userVehicle) {
-                return $userVehicle->vehicle;
-            })->filter()->values(); // Filter out any nulls if vehicle relationship fails and re-index
+                $vehicle = $userVehicle->vehicle;
 
-            /*  if ($vehicles->empty) {
+                if (!$vehicle) {
+                    return null;
+                }
 
-                return $this->error(
-                    'لا يوجد مركبات مرتبطة بنجاح.',
+                //  canBook
+                $lastRefuelDate = $vehicle->last_refuel_date
+                    ? \Carbon\Carbon::parse($vehicle->last_refuel_date)
+                    : null;
 
-                    Response::HTTP_NOT_FOUND,
-                );
-            } */
+                if (!$lastRefuelDate) {
+                    // لا يوجد تاريخ تعبئة → جاهزة للحجز
+                    $vehicle->canBook = true;
+                } else {
+                     $limitDate = $lastRefuelDate->copy()->addDays(5);
+                    $vehicle->canBook = now()->greaterThanOrEqualTo($limitDate);
+                }
+
+                return $vehicle;
+            })->filter()->values();
+
+            if ($vehicles->isEmpty()) {
+                return $this->error('لا يوجد مركبات مرتبطة.', Response::HTTP_NOT_FOUND);
+            }
 
             return $this->success(
                 'تم جلب جميع المركبات المرتبطة بنجاح.',
                 $vehicles,
-                Response::HTTP_OK,
+                Response::HTTP_OK
             );
         } catch (Throwable $e) {
             return $this->ExceptionError(
                 $e,
-                'فشل جلب جميع المركبات المرتبطة.',
-
-
+                'فشل جلب جميع المركبات المرتبطة.'
             );
         }
     }
