@@ -1,0 +1,40 @@
+# Laravel
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/framework/*
+!/storage/framework/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+
+# Environment
+.env
+.env.*
+
+# Dependencies
+/node_modules
+/vendor
+
+# Build & Assets
+/public/build
+/public/hot
+/public/storage
+
+# IDE & Tools
+/.idea
+/.vscode
+/.fleet
+/.zed
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Personal / Scripts
+make-feature.sh
+setup_project.sh
+redis-test.php
+migrations.rar
