@@ -11,7 +11,8 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {   Schema::create('cache', function (Blueprint $table) {
+    {
+        Schema::create('cache', function (Blueprint $table) {
             $table->string('key')->primary();
             $table->mediumText('value');
             $table->integer('expiration');
@@ -161,7 +162,7 @@ return new class extends Migration
             $table->decimal('shipped_amount', 10);
             $table->decimal('received_amount', 10);
             $table->decimal('expected_shipment', 10)->nullable()->default(0);
-            $table->date('info_date')->default(null);//TODO
+            $table->date('info_date')->useCurrent();
             $table->enum('status', ['1', '0']);
             $table->boolean('is_active')->default(true);
             $table->text('notes')->nullable();
@@ -288,7 +289,7 @@ return new class extends Migration
 
         Schema::table('user_vehicles', function (Blueprint $table) {
             $table->foreign(['user_id'])->references(['id'])->on('users')->onUpdate('cascade')->onDelete('cascade');
-            $table->foreign(['vehicle_id'])->references(['id'])->on('vehicles')->onUpdate('no action')->onDelete('cascade');
+            $table->foreign(['vehicle_id'])->references(['id'])->on('vehicles')->onUpdate('cascade')->onDelete('cascade');
             $table->foreign(['vehicle_qr_code'])->references(['qr_code'])->on('vehicles')->onUpdate('cascade')->onDelete('cascade');
         });
 
@@ -306,9 +307,10 @@ return new class extends Migration
      * Reverse the migrations.
      */
     public function down(): void
-    {  Schema::dropIfExists('cache');
+    {
+        Schema::dropIfExists('cache');
         Schema::dropIfExists('cache_locks');
-        
+
         Schema::table('vehicles', function (Blueprint $table) {
             $table->dropForeign('vehicles_fuel_type_id_foreign');
         });

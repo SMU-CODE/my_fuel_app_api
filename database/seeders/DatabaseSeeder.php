@@ -19,8 +19,12 @@ class DatabaseSeeder extends Seeder
         $this->seedStations();
         $this->seedPermissions();
 
+        // New functions added here
         $this->seedUsers();
         $this->seedRolePermissions();
+        $this->seedVehicles();
+        $this->seedUserVehicles();
+        $this->seedStationDailyInfos();
     }
 
     protected function truncateTables()
@@ -32,6 +36,10 @@ class DatabaseSeeder extends Seeder
         DB::table('periods')->truncate();
         DB::table('fuel_types')->truncate();
         DB::table('roles')->truncate();
+        DB::table('stations')->truncate();
+        DB::table('vehicles')->truncate();
+        DB::table('user_vehicles')->truncate();
+        DB::table('station_daily_infos')->truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 
@@ -70,7 +78,7 @@ class DatabaseSeeder extends Seeder
 
         DB::table('roles')->insert($roles);
     }
-   protected function seedStations()
+    protected function seedStations()
     {
         $stations = [
             [
@@ -100,7 +108,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'بترول',
                 'is_active' => true,
-                'price_per_liter' => 350,
+                'price_per_liter' => 3500.00,
                 'currency' => 'ر.ي',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -108,7 +116,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'ديزل',
                 'is_active' => true,
-                'price_per_liter' => 400,
+                'price_per_liter' => 4000.00,
                 'currency' => 'ر.ي',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -116,7 +124,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'غاز',
                 'is_active' => true,
-                'price_per_liter' => 300,
+                'price_per_liter' => 300.00,
                 'currency' => 'ر.ي',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -189,7 +197,8 @@ class DatabaseSeeder extends Seeder
                 'station_id' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ],[
+            ],
+            [
                 'name' => 'user1',
                 'is_active' => true,
                 'phone_number' => '00967711711711',
@@ -200,15 +209,64 @@ class DatabaseSeeder extends Seeder
                 'station_id' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ], [
+            ],
+            [
                 'name' => 'معمر 2',
                 'is_active' => true,
                 'phone_number' => '00967733733733',
                 'email' => 'm73@gmail.com',
                 'email_verified_at' => now(),
                 'password' => Hash::make('mu77'),
-                'role_id' => 1,
+                'role_id' => 4,
                 'station_id' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'مدير محطة الأمل',
+                'is_active' => true,
+                'phone_number' => '00967777123122',
+                'email' => 'manager1@example.com',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+                'role_id' => 2,
+                'station_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'مدير محطة السلام',
+                'is_active' => true,
+                'phone_number' => '00967777123125',
+                'email' => 'manager2@example.com',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+                'role_id' => 2,
+                'station_id' => 2,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'عامل محطة الأمل',
+                'is_active' => true,
+                'phone_number' => '00967777123333',
+                'email' => 'attendant1@example.com',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+                'role_id' => 3,
+                'station_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'عامل محطة السلام',
+                'is_active' => true,
+                'phone_number' => '00967777123332',
+                'email' => 'attendant2@example.com',
+                'email_verified_at' => now(),
+                'password' => Hash::make('password'),
+                'role_id' => 3,
+                'station_id' => 2,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -243,5 +301,195 @@ class DatabaseSeeder extends Seeder
 
         DB::table('role_permissions')->insert($rolePermissions);
     }
-}
 
+    protected function seedVehicles()
+    {
+        $vehicles = [
+            [
+                'qr_code' => 'QR1',
+                'owner_name' => 'أحمد',
+                'type' => 'سيارة سيدان',
+                'engine_number' => 'ENG12345',
+                'plate_number' => '7-12345',
+                'owner_phone' => '00967777123126',
+                'fuel_type_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'qr_code' => 'QR2',
+                'owner_name' => 'أحمد',
+                'type' => 'سيارة دفع رباعي',
+                'engine_number' => 'ENG67890',
+                'plate_number' => '4-54321',
+                'owner_phone' => '00967771857723',
+                'fuel_type_id' => 2,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'qr_code' => 'QR3',
+                'owner_name' => 'محمد السائق',
+                'type' => 'شاحنة',
+                'engine_number' => 'ENG09876',
+                'plate_number' => '3-98765',
+                'owner_phone' => '00967771857723',
+                'fuel_type_id' => 3,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'qr_code' => 'QR4',
+                'owner_name' => 'Ahme',
+                'type' => 'hkj',
+                'engine_number' => 'fryurfd',
+                'plate_number' => '4hfgjfj',
+                'owner_phone' => '00967771857723',
+                'fuel_type_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'qr_code' => 'QR5',
+                'owner_name' => 'احمد الحاج',
+                'type' => 'باص',
+                'engine_number' => '69988894',
+                'plate_number' => '47742',
+                'owner_phone' => '00967771857723',
+                'fuel_type_id' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ];
+
+        DB::table('vehicles')->insert($vehicles);
+    }
+    
+    protected function seedUserVehicles()
+    {
+        $userVehicles = [
+            // Assuming 'user1' (id: 2) owns the first two vehicles
+            [
+                'user_id' => 2,
+                'vehicle_id' => 1,
+                'vehicle_qr_code' => 'QR1',
+                'link_date' => now(),
+            ],
+            [
+                'user_id' => 2,
+                'vehicle_id' => 2,
+                'vehicle_qr_code' => 'QR2',
+                'link_date' => now(),
+            ],
+            // Assuming 'معمر العامري' (id: 1) owns the third vehicle
+            [
+                'user_id' => 1,
+                'vehicle_id' => 3,
+                'vehicle_qr_code' => 'QR3',
+                'link_date' => now(),
+            ],
+            // Updated user_id from 10 to 3 ('معمر 2')
+            [
+                'user_id' => 3,
+                'vehicle_id' => 4,
+                'vehicle_qr_code' => 'QR4',
+                'link_date' => now(),
+            ],
+            // Updated user_id from 11 to 4 ('مدير محطة الأمل')
+            [
+                'user_id' => 4,
+                'vehicle_id' => 5,
+                'vehicle_qr_code' => 'QR5',
+                'link_date' => now(),
+            ],
+        ];
+
+        DB::table('user_vehicles')->insert($userVehicles);
+    }
+    
+    protected function seedStationDailyInfos()
+    {
+        $stationDailyInfos = [
+            [
+                'station_id' => 1,
+                'fuel_type_id' => 1,
+                'max_bookings' => 500,
+                'shipped_amount' => 50000.00,
+                'received_amount' => 50000.00,
+                'info_date' => Carbon::parse('2025-08-02'),
+                'status' => '1',
+                'is_active' => 1,
+                'notes' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'station_id' => 1,
+                'fuel_type_id' => 2,
+                'max_bookings' => 300,
+                'shipped_amount' => 30000.00,
+                'received_amount' => 30000.00,
+                'info_date' => Carbon::parse('2025-08-02'),
+                'status' => '1',
+                'is_active' => 1,
+                'notes' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'station_id' => 2,
+                'fuel_type_id' => 1,
+                'max_bookings' => 450,
+                'shipped_amount' => 45000.00,
+                'received_amount' => 45000.00,
+                'info_date' => Carbon::parse('2025-08-02'),
+                'status' => '1',
+                'is_active' => 1,
+                'notes' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'station_id' => 2,
+                'fuel_type_id' => 3,
+                'max_bookings' => 250,
+                'shipped_amount' => 25000.00,
+                'received_amount' => 25000.00,
+                'info_date' => Carbon::parse('2025-08-02'),
+                'status' => '1',
+                'is_active' => 1,
+                'notes' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'station_id' => 1,
+                'fuel_type_id' => 1,
+                'max_bookings' => 150,
+                'shipped_amount' => 5000.00,
+                'received_amount' => 4000.00,
+                'info_date' => Carbon::parse('2025-08-03'),
+                'status' => '0',
+                'is_active' => 1,
+                'notes' => 'N/A',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'station_id' => 1,
+                'fuel_type_id' => 1,
+                'max_bookings' => 50,
+                'shipped_amount' => 500.00,
+                'received_amount' => 500.00,
+                'info_date' => Carbon::parse('2025-08-10'),
+                'status' => '1',
+                'is_active' => 1,
+                'notes' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ];
+
+        DB::table('station_daily_infos')->insert($stationDailyInfos);
+    }
+}
